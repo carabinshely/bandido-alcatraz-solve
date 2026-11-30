@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-11-30",
+  "notes": [
+    {
+      "number": 130,
+      "source_file": "local130-result-20261106.json",
+      "source_sha256": "0b29eb2c6e05713e48c13feb2faa762eb1099983566c0cccd6f34419af54c476",
+      "new_games": 0,
+      "new_seeds": 0
+    },
+    {
+      "number": 132,
+      "source_file": "local132-archived-ranking-result-20261125.json",
+      "source_sha256": "d5bec1bbcefb3faa852009d2898eee86f5bcfe5b12d2c83fbf59467ef8979f5b",
+      "new_games": 0,
+      "new_seeds": 0
+    },
+    {
+      "number": 134,
+      "source_file": "local134-archived-feasibility-result-20261125.json",
+      "source_sha256": "e8d395105d6ea15998a965b3081f3ab373e4698cc8c63c21ce60663807dfa16e",
+      "new_games": 0,
+      "new_seeds": 0,
+      "examined_positions": 257,
+      "baseline_failures": {
+        "SINGLE_TARGET_DEAD": 52,
+        "PAIR_DEAD": 7
+      }
+    }
+  ]
+}

@@ -145,7 +145,7 @@ async function main() {
       await evaluate(`document.querySelectorAll('.recent-study details').forEach(d=>d.open=true)`);
       for (const width of [320, 1024]) {
         await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
-        assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth && document.querySelectorAll('.recent-study').length===4`), 'Recent results overflow/missing: ' + locale + width);
+        assert(await evaluate(`document.documentElement.scrollWidth<=innerWidth && document.querySelectorAll('.recent-study').length===${researchFiles.length}`), 'Recent results overflow/missing: ' + locale + width);
         const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
         fs.writeFileSync(path.join(qa, `${locale ? 'en-' : ''}results-${width}.png`), Buffer.from(shot.data, 'base64'));
       }

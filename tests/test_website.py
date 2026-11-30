@@ -99,7 +99,7 @@ def test_english_has_every_page_and_no_russian_ui():
         assert not re.search('[А-Яа-яЁё]', text.replace('Русский', '')), f'Untranslated Russian text: {counterpart}'
         assert 'id="language-switch"' in text
         assert 'hreflang="ru"' in text and 'hreflang="en"' in text
-    assert len(russian_pages) == 31
+    assert len(russian_pages) == 33
 
 
 def test_language_switches_link_equivalent_pages():
@@ -192,14 +192,18 @@ def test_recent_completed_results_preserve_counts_and_frozen_code():
     dist = SITE / 'dist'
     data = json.loads((dist / 'sources/recent-research.json').read_text(encoding='utf-8'))
     assert [(s['number'], s['wins_candidate'], s['wins_control'], s['pairs']) for s in data['studies']] == [
-        (110, 287, 284, 2000), (113, 289, 287, 2000), (127, 47, 51, 400), (129, 62, 57, 400)]
+        (110, 287, 284, 2000), (113, 289, 287, 2000), (127, 47, 51, 400), (129, 62, 57, 400),
+        (131, 13, 13, 96), (133, 16, 16, 128)]
     for s in data['studies']:
         assert not s['adopted'] and not s['primary_positive_superiority']
         assert s['wins_candidate'] == s['both_win'] + s['only_candidate_win']
         assert s['wins_control'] == s['both_win'] + s['only_control_win']
         assert sum(s[k] for k in ('both_win', 'neither_win', 'only_candidate_win', 'only_control_win')) == s['pairs']
         assert hashlib.sha256((dist / 'sources' / s['code_file']).read_bytes()).hexdigest() == s['policy_sha256']
-        assert hashlib.sha256((dist / 'sources/local92_catalog_baseline.py.txt').read_bytes()).hexdigest() == s['control_policy_sha256']
+        control = 'local129_port_cleanup_policy.py.txt' if s.get('control_number') == 129 else 'local92_catalog_baseline.py.txt'
+        assert hashlib.sha256((dist / 'sources' / control).read_bytes()).hexdigest() == s['control_policy_sha256']
+        for filename,sha in s.get('dependencies_sha256',{}).items():
+            assert hashlib.sha256((dist / 'sources' / filename).read_bytes()).hexdigest() == sha
     for locale, rate in [('', '15,50%'), ('en/', '15.50%')]:
         results = (dist / locale / 'results.html').read_text(encoding='utf-8')
         assert rate in results and '62 / 400' in results
@@ -210,7 +214,7 @@ def test_recent_completed_results_preserve_counts_and_frozen_code():
 
 def test_recent_strategies_have_complete_bilingual_pages_and_examples():
     dist = SITE / 'dist'
-    for number in (110, 113, 127, 129):
+    for number in (110, 113, 127, 129, 131, 133):
         for locale in ('', 'en/'):
             path = dist / locale / 'strategies' / f'research-{number}.html'
             assert path.exists(), f'Missing full strategy page: {path}'
@@ -223,7 +227,20 @@ def test_recent_strategies_have_complete_bilingual_pages_and_examples():
         assert agent['example']['input_unchanged']
         assert agent['example']['legal']
         assert agent['example']['branch_active']
-        assert agent['example']['differs_from_catalog']
+        if number <= 129:
+            assert agent['example']['differs_from_catalog']
+        else:
+            assert agent['example']['control_number'] == 129
+            if number == 131:
+                assert agent['example']['differs_from_control']
+                assert agent['example']['game_seed'] == 1011109
+                assert 'outside-131-cohort' in agent['provenance']['source_kind']
+                assert agent['example']['diagnostics']['control_port_L'] == 3
+                assert agent['example']['diagnostics']['control_TT_L'] == 4
+            else:
+                assert not agent['example']['differs_from_control']
+                assert not agent['example']['diagnostics']['tie_break_eligible']
+                assert agent['example']['move'] == agent['example']['baseline_move']
         assert agent['example']['kind'] == 'recalculated-public-position'
         assert agent['rng_seed'] == 0
         assert not agent['adopted']
@@ -256,4 +273,23 @@ def test_recent_strategies_have_complete_bilingual_pages_and_examples():
         panels = CatalogPanels()
         panels.feed((dist / locale / 'index.html').read_text(encoding='utf-8'))
         for links in panels.links.values():
-            assert {f'strategies/research-{n}.html' for n in (110,113,127,129)} <= links
+            assert {f'strategies/research-{n}.html' for n in (110,113,127,129,131,133)} <= links
+
+
+def test_november_controls_and_archived_only_checks_are_not_pooled():
+    dist = SITE / 'dist'
+    registry = json.loads((dist / 'sources/strategy-results.json').read_text(encoding='utf-8'))
+    assert [(r['wins'],r['games']) for r in registry['catalog'] if r['primary']] == [(57,400)]
+    assert not any(r['study'] in ('recent-131','recent-133') for r in registry['catalog'])
+    notes = json.loads((dist / 'sources/research-notes.json').read_text(encoding='utf-8'))
+    assert [r['number'] for r in notes['notes']] == [130,132,134]
+    assert all(r['new_games'] == r['new_seeds'] == 0 for r in notes['notes'])
+    assert notes['notes'][-1]['examined_positions'] == 257
+    assert notes['notes'][-1]['baseline_failures'] == {'SINGLE_TARGET_DEAD':52,'PAIR_DEAD':7}
+    for locale,label,rates in [('', 'Контроль: стратегия 129',('13,54%','12,50%')),('en/','Control: strategy 129',('13.54%','12.50%'))]:
+        for n,rate in zip((131,133),rates):
+            text = (dist / locale / f'strategies/research-{n}.html').read_text(encoding='utf-8')
+            assert label in text and rate in text
+        text = (dist / locale / 'strategies/research-129.html').read_text(encoding='utf-8')
+        assert all(rate in text for rate in rates)
+        assert '62 / 400' in text

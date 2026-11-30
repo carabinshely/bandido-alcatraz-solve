@@ -3,7 +3,7 @@ import html
 import json
 from pathlib import Path
 
-from recent import STUDIES, IDEAS
+from recent import STUDIES, IDEAS, control_label, control_source
 from result_data import percent, recorded_results
 
 HERE = Path(__file__).resolve().parent
@@ -35,6 +35,24 @@ REASONS = {
 }
 
 
+RULES.update({
+    131: ['После размещения EXIT и сбора трёх плащей и двух верёвок начни с хода стратегии 129.',
+          'Для двух соседних тоннельных целей проверь порты реальных сухих карт каталога и уже занятых соседей. Если ни один шаблон не подходит, не объединяй эти цели в графовой оценке.',
+          'Остальные правила 129 сохранены: только близкие ходы с поддержкой каталога, строгое улучшение оценки L и не больше одного отклонения за партию. Возможность покрытия в ослабленной модели не гарантирует победу.'],
+    133: ['Начни с решения стратегии 129. Если она оставляет ход каталога, ничего не меняй.',
+          'Когда 129 уже нашла улучшение L, сравни ходы с тем же лучшим L по числу клеток в Q: открытые целевые клетки и вода, без повторного счёта.',
+          'Выбери меньшее Q; равенство сохраняет первый ход в записанном порядке. Новое правило не расширяет список кандидатов и не отменяет ограничения стратегии 129.'],
+})
+CONTRACTS.update({
+    131: 'Сначала вызвать замороженный CatalogSupport с исходным RNG; сохранить None, COLLECT и немедленную победу. Ветка требует размещённый EXIT, (raincoats,ropes)==(3,2), departed=False и положительную поддержку якоря. Захватить те же 1–3 PLACE, что рассмотрел каталог. Для каждой пары соседних сухих целевых клеток оставить ребро графа 129 только при наличии хотя бы одного сухого физического шаблона, согласованного с портами занятых соседей. Шаблоны строятся по точным каноническим байтам колоды; расход карт и дальнейшие действия не моделируются. Рёбра возле воды остаются по правилу портов 129. Вычислить L=|Q|−|M| через максимальное двудольное паросочетание. Выбрать строго меньшее L в исходном порядке; |Q|>64 возвращает якорь. После фактического отклонения departed=True до конца партии. Зависимости и байты колоды включены в пакет без изменения исходников.',
+    133: 'Наследовать точный JointCleanupPolicy варианта 129. Вызвать super().choose(public,rng). Если status!=EVALUATED или chosen==catalog, вернуть выбранный ход. Иначе взять все строки с certificate.L==chosen_L и минимизировать len(certificate.Q), используя стабильное первое равенство min. Найти этот ход в self.captured; обновить last.chosen и вернуть его. chosen_L не меняется: разрешается только равенство уже улучшенному L. Дополнительных вызовов RNG и отдельного состояния нет; inherited departed сохраняется между ходами.',
+})
+REASONS.update({
+    131: 'Это сохранённая позиция из старого набора 129, выбранная проверкой 130 для объяснения механизма; она не входит в новые 96 пар. Стратегия 129 ставит карту 6 с поворотом 180° и оценивает оставшуюся работу как L=3. Проверка формы карт запрещает объединение двух соседних целей: оценка того же хода становится L=4. Остальные кандидаты тоже имеют L=4, поэтому вариант 131 сохраняет ход исходного каталога — карту 6 с поворотом 90°. Изменение на этом учебном примере не означает прибавку побед в свежем наборе.',
+    133: 'Это настоящая позиция из завершённого набора 133. Здесь стратегия 129 не нашла строгого улучшения L относительно каталога, поэтому дополнительное разрешение равенства не включается: обе стратегии ставят одну и ту же карту. Во всём наборе из 128 пар также не было расхождения последовательностей действий. Такой разбор показывает границу применения правила, а не доказанное улучшение.',
+})
+
+
 def generate_recent_pages(page, title_block, script_data, agents):
     e = html.escape
     baseline_rate = next(percent(r['wins'],r['games']) for r in recorded_results()['catalog'] if r['primary'])
@@ -43,14 +61,18 @@ def generate_recent_pages(page, title_block, script_data, agents):
         a = agents[str(n)]
         ex = a['example']
         m, b, original = ex['move'], ex['baseline_move'], ex['original']
+        move_label = 'Ход стратегии 129' if s.get('control_number') == 129 else 'Ход каталога'
         rule = ''.join('<li>' + e(text) + '</li>' for text in RULES[n])
         graph_row = ''
         if n in (127,129):
             d = ex['diagnostics']
             graph_row = f'<tr><th scope="row">Оценка оставшейся работы L</th><td>{d["anchor_L"]}</td><td>{d["chosen_L"]}</td></tr>'
+        if n == 131:
+            d = ex['diagnostics']
+            graph_row = f'<tr><th scope="row">Оценка работы по правилу 129</th><td>{d["control_port_L"]}</td><td>{d["selected_port_L"]}</td></tr><tr><th scope="row">Оценка работы с проверкой формы</th><td>{d["control_TT_L"]}</td><td>{d["chosen_L"]}</td></tr>'
         code = (HERE / 'inputs/research-code' / s['code_file']).read_text(encoding='utf-8')
         result = f'''<section class="strategy-result" id="evidence"><h2>Процент побед в завершённой проверке</h2>
-        <div class="score-pair"><div><span>Экспериментальный вариант</span><strong>{percent(s['wins_candidate'],s['pairs'])}</strong><span>{s['wins_candidate']} / {s['pairs']}</span></div><div><span>Контроль: каталог карт</span><strong>{percent(s['wins_control'],s['pairs'])}</strong><span>{s['wins_control']} / {s['pairs']}</span></div></div>
+        <div class="score-pair"><div><span>Экспериментальный вариант</span><strong>{percent(s['wins_candidate'],s['pairs'])}</strong><span>{s['wins_candidate']} / {s['pairs']}</span></div><div><span>{control_label(s)}</span><strong>{percent(s['wins_control'],s['pairs'])}</strong><span>{s['wins_control']} / {s['pairs']}</span></div></div>
         <p>Превосходство не подтверждено; вариант не принят базовой стратегией.</p><p>Seeds: <code>{s['seeds']}</code> · {s['date']}</p><a href="../results.html#recent-{n}">Условия, статистика и точный код</a></section>'''
         content = title_block(e(s['name']), e(IDEAS[n]), '../index.html#catalog')
         content += f'<p class="version">#{n} · Экспериментальный вариант · 6 карт</p>' + result
@@ -58,13 +80,13 @@ def generate_recent_pages(page, title_block, script_data, agents):
         content += f'<section class="reading" id="player"><h2>Как действовать игроку</h2><ol class="player-steps">{rule}</ol><p class="muted">Совет для человека упрощает алгоритм. Для точного повторения используй контракт и исходники ниже.</p><p><a href="../strategies/catalog.html">Сверяться с каталогом карт · {baseline_rate}</a></p></section>'
         content += f'''<section class="reading" id="example"><h2>Настоящая позиция. Два решения.</h2>
         <p>Seed / номер решения:</p><p><code>{ex['game_seed']} / {ex['decision']}</code></p><p>Снаряжение до хода: плащи / верёвки</p><p><code>{original['raincoats']} / {original['ropes']}</code></p>
-        <div class="choice-controls" role="group" aria-label="Состояние поля"><button type="button" data-step="before" aria-pressed="true">До хода</button><button type="button" data-step="catalog" aria-pressed="false">Ход каталога</button><button type="button" data-step="chosen" aria-pressed="false">Выбор алгоритма</button></div>
-        <figure class="game-mat"><div class="board {'wide-board' if n == 129 else ''}" data-board="lesson" tabindex="0" role="region" aria-label="Игровое поле"></div><figcaption id="board-caption" aria-live="polite"></figcaption></figure>
-        {'<p class="small narrow-board-hint">Большое поле можно прокручивать по горизонтали, в том числе стрелками с клавиатуры.</p>' if n == 129 else ''}
+        <div class="choice-controls" role="group" aria-label="Состояние поля"><button type="button" data-step="before" aria-pressed="true">До хода</button><button type="button" data-step="catalog" aria-pressed="false">{move_label}</button><button type="button" data-step="chosen" aria-pressed="false">Выбор алгоритма</button></div>
+        <figure class="game-mat"><div class="board {'wide-board' if n in (129,131) else ''}" data-board="lesson" tabindex="0" role="region" aria-label="Игровое поле"></div><figcaption id="board-caption" aria-live="polite"></figcaption></figure>
+        {'<p class="small narrow-board-hint">Большое поле можно прокручивать по горизонтали, в том числе стрелками с клавиатуры.</p>' if n in (129,131) else ''}
         <p>{REASONS[n]}</p>
         {'<p>Водная клетка (12, 5) имеет тоннели на север и юг. Цель (11, 5) находится к западу, где порта нет. Прежняя оценка объединяет их и даёт ходу каталога L=7; проверка направления убирает это ребро и даёт L=8.</p>' if n == 129 else ''}
         <p class="small board-key">Синяя рамка — старт. Кольца — открытые концы. Цветная рамка — добавленная карта.</p>
-        <table><caption>Два пересчитанных хода на одной позиции</caption><thead><tr><th scope="col">Показатель</th><th scope="col">Ход каталога</th><th scope="col">Выбор алгоритма</th></tr></thead><tbody>
+        <table><caption>Два пересчитанных хода на одной позиции</caption><thead><tr><th scope="col">Показатель</th><th scope="col">{move_label}</th><th scope="col">Выбор алгоритма</th></tr></thead><tbody>
         <tr><th scope="row">Карта в руке</th><td>{b['hand_index']+1}</td><td>{m['hand_index']+1}</td></tr>
         <tr><th scope="row">Поворот</th><td>{b['quarter_turns']*90}°</td><td>{m['quarter_turns']*90}°</td></tr>
         <tr><th scope="row">Открытых концов после хода</th><td>{ex['baseline_open']}</td><td>{ex['open']}</td></tr>
@@ -76,10 +98,14 @@ def generate_recent_pages(page, title_block, script_data, agents):
         content += f'''<details class="agent" id="agent"><summary>Точный алгоритм для агента</summary><div><h2>{s['class_name']}</h2><p>{CONTRACTS[n]}</p>
         <p>Создавай новый экземпляр политики для новой партии; сохраняй тот же экземпляр между ходами. Вход — публичный PlayerObservation, видимая рука, публичный каталог и переданный RNG. Скрытая колода недоступна.</p>
         <h3>Реализация класса</h3><pre><code>{e(code)}</code></pre>
-        <p><a href="../sources/{s['code_file']}">Замороженный исходник политики</a> · <a href="../sources/local92_catalog_baseline.py.txt">CatalogSupport: замороженный контроль</a></p><p>SHA-256: <code>{s['policy_sha256']}</code></p>
+        <p><a href="../sources/{s['code_file']}">Замороженный исходник политики</a> · <a href="../sources/{control_source(s)}">Замороженный код контроля</a></p><p>SHA-256: <code>{s['policy_sha256']}</code></p>
         <div class="download-links"><a class="secondary" href="../agents/research-{n}.json" download>Скачать описание JSON</a><a class="secondary" href="../downloads/recent-strategy-source.zip" download>Скачать код и воспроизведение</a></div>
-        <pre><code>python replay_recent.py</code></pre><p>После распаковки пакета. Python 3.11 или новее; библиотеки и сеть не нужны. Проверяются четыре отдельных решения, легальность, контрольные суммы и неизменность входа; новые партии не запускаются.</p>
+        <pre><code>python replay_recent.py</code></pre><p>После распаковки пакета. Python 3.11 или новее; библиотеки и сеть не нужны. Проверяются шесть отдельных решений, легальность, контрольные суммы и неизменность входа; новые партии не запускаются.</p>
         <p><a href="../sources/recent-examples.json">Публичные позиции и происхождение</a> · <a href="../sources/recent-research.json">Агрегаты, seeds и версии исходников</a></p></div></details>'''
+        if s.get('dependencies_sha256'):
+            content += '<details class="agent"><summary>Замороженные зависимости и контрольные суммы</summary><div>' + ''.join(f'<p><a href="../sources/{e(filename)}">{e(filename)}</a><br>SHA-256: <code>{sha}</code></p>' for filename,sha in s['dependencies_sha256'].items()) + '</div></details>'
+        if n == 129:
+            content += '<section class="reading"><h2>Позднейшие проверки этой стратегии как контроля</h2><p>Это отдельные фиксированные наборы; они не добавляются к исходным 400 парам и не образуют общий процент побед.</p>' + ''.join(f'<p><a href="../results.html#recent-{row["number"]}">#{row["number"]}</a> · {percent(row["wins_control"],row["pairs"])} · {row["wins_control"]} / {row["pairs"]}</p>' for row in STUDIES if row.get('control_number') == 129) + '</section>'
         content += '<div class="return"><a class="secondary" data-return href="../index.html#catalog">Вернуться к стратегиям</a></div>'
         content += script_data('board-data',dict(original=original,chosen=ex['after'],chosenMove=m,catalog=ex['baseline_after'],catalogMove=b))
         page(f'strategies/research-{n}.html',s['name'],IDEAS[n],content,'strategy')

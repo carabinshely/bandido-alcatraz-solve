@@ -95,6 +95,8 @@ def recorded_results():
     for row in rows['catalog']:
         row['primary'] = False
     for study in recent['studies']:
+        if study.get('control_number') is not None:
+            continue
         add('catalog', 'recent-' + str(study['number']), study['wins_control'], study['pairs'],
             'current', 'recent-research.json',
             'https://carabinshely.github.io/bandido-alcatraz-solve/results.html#recent-' + str(study['number']),

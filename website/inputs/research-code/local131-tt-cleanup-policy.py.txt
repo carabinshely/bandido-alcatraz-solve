@@ -1,0 +1,57 @@
+"""Bandido candidate with TT feasibility added to strategy 129's score."""
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+from bandido_alcatraz.moves import Action
+from bandido_alcatraz.strategy import move_features
+from local92_catalog_baseline import CatalogSupportPolicy
+from local129_port_cleanup_policy import GraphLimit, move_wire
+
+
+def _target_bound():
+    base = Path(__file__).resolve().parent
+    spec = spec_from_file_location('_tt_target_bound', base / 'local131-tt-target-bound.py')
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.TTTargetBound((base / 'local-paired57-source/data/deck-v1.json').read_bytes())
+
+
+class JointCleanupPolicy:
+ def __init__(self,ordinary_cards,exit_card):
+  self.tt_bound = _target_bound()
+  self.baseline=CatalogSupportPolicy(ordinary_cards,exit_card);self.weights=self.baseline.weights if hasattr(self.baseline,'weights') else None;self.captured=[];self.departed=False;self.last={};original=self.baseline._weakest_support
+  def observed(p,m):
+   value=original(p,m);self.captured.append((m,value));return value
+  self.baseline._weakest_support=observed
+ def choose(self,p,rng):
+  self.captured=[];anchor=self.baseline.choose(p,rng);self.last=dict(status='PROTECTED',catalog=move_wire(anchor),chosen=move_wire(anchor),rows=[])
+  if anchor is None or anchor.action is Action.COLLECT or move_features(p,anchor).wins:return anchor
+  self.last['status']='PRE_BRANCH'
+  if not p.exit_placed or (p.raincoats,p.ropes)!=(3,2):return anchor
+  self.last['status']='AFTER_DEPARTURE'
+  if self.departed:return anchor
+  rows=self.captured
+  if (not 1<=len(rows)<=3 or len({m for m,_ in rows})!=len(rows) or anchor not in dict(rows)
+      or any(m.action is not Action.PLACE or type(s) is not int or not 0<=s<=4 for m,s in rows)):
+   self.last['status']='UNKNOWN_CAPTURE';return anchor
+  self.last['status']='ZERO_ANCHOR'
+  if dict(rows)[anchor]<=0:return anchor
+  try:
+   for m,support in rows:
+    if support<=0:continue
+    child=p.board.clone();child.place(p.hand[m.hand_index],m.origin,m.quarter_turns);self.last['rows'].append(dict(move=move_wire(m),support=support,certificate=self._tt_certificate(child)))
+  except GraphLimit:
+   self.last.update(status='GRAPH_CAP',chosen=move_wire(anchor));return anchor
+  scores={tuple((r['move']['hand_index'],tuple(r['move']['origin']),r['move']['quarter_turns'])):r['certificate']['L'] for r in self.last['rows']}
+  key=lambda m:(m.hand_index,tuple(m.origin),m.quarter_turns);chosen=anchor
+  for m,support in rows:
+   if support>0 and scores[key(m)]<scores[key(chosen)]:chosen=m
+  self.departed=chosen!=anchor;self.last.update(status='EVALUATED',chosen=move_wire(chosen),anchor_L=scores[key(anchor)],chosen_L=scores[key(chosen)])
+  return chosen
+
+
+ def _tt_certificate(self, board):
+  water = {coord for coord, cell in board.cells.items() if cell.water}
+  if len(set(board.open_tunnel_target_counts) | water) > 64:
+   raise GraphLimit('JOINT_Q64_GLOBAL_FALLBACK')
+  return self.tt_bound.certificate(board)
