@@ -1,6 +1,6 @@
 {
   "schema": "guide-recent-completed-results-v1",
-  "as_of": "2026-11-06",
+  "as_of": "2026-11-30",
   "ruleset": "v2-exact-equipment-quota-limited-collect-full-hand-refresh",
   "hand_size": 6,
   "consolidation_sha256": "ad18f2d4fa8aa54babea8b3b79730e543ed006e8b12f7b4be4235f3c9e61e8d4",
@@ -123,6 +123,82 @@
       "source_summary_sha256": "882b728ece9b4f5cf292ad5a451482c71d60ad27d1df0b70c3203d790340dd8b",
       "adopted": false,
       "control_policy_sha256": "6b668193a5a763561ca0c91fd15be3e3dbbaa38b2283b9085b84365ca3718b4a"
+    },
+    {
+      "study_id": "131-tt-cleanup-fixed96-vs-port",
+      "pairs": 96,
+      "wins_candidate": 13,
+      "wins_control": 13,
+      "both_win": 13,
+      "neither_win": 83,
+      "only_candidate_win": 0,
+      "only_control_win": 0,
+      "paired_win_difference": 0.0,
+      "paired_risk_difference_95pct_interval": [
+        -0.044619998941541894,
+        0.044619998941541894
+      ],
+      "exact_two_sided_discordant_p": 1.0,
+      "primary_positive_superiority": false,
+      "policy_sha256": "97ce4741f304204e3f5ce993f4078b60baf2eda2470272eab8ce1ed797671bfb",
+      "source_head": "e0ea569ba4cbdfad1c7cc4fdd1cbc1998de101aa",
+      "seeds": "1011199..1011294",
+      "action_differing_pairs": 0,
+      "number": 131,
+      "date": "2026-11-25",
+      "name": "Проверять форму карты между целями",
+      "class_name": "JointCleanupPolicy",
+      "code_file": "local131-tt-cleanup-policy.py.txt",
+      "source_summary": "local131-b1-summary-20261125.json",
+      "source_summary_sha256": "623336f8befa6bb921d23f228f41915d34da51df903115905bd6df15e2700704",
+      "source_packet_sha256": "e6621be32f1cc85f337753861d6a0135e385ad31689b40facd5a729906684e4c",
+      "adopted": false,
+      "control_number": 129,
+      "control_policy_sha256": "bf526f7355e07e24c365b2d90f1094639a67669ac4996cf61e3028c66f38c4e2",
+      "archived_summary_sha256": "623336f8befa6bb921d23f228f41915d34da51df903115905bd6df15e2700704",
+      "dependencies_sha256": {
+        "local131-tt-cleanup-policy.py.txt": "97ce4741f304204e3f5ce993f4078b60baf2eda2470272eab8ce1ed797671bfb",
+        "local131-tt-target-bound.py.txt": "972b43d3cc5c8a6fa5bcf6cb8354e9e2ba5d3fb18852d9fa1a0e24f3cef139d4",
+        "local128-independent-check.py.txt": "6d74aace132758a2cc65836988b0cdf637583538ced62ab300a33ea1413611d2",
+        "local130-selector.py.txt": "7e7fc7cd346b0f296877fd8cf7888f972bc74b83ce47dc6785c06ee8c79ced9c",
+        "canonical-deck-v1.json.txt": "ed399db69ee50b82fe3ccbe1d6b2f7ab642dc3384f01eb3236100439bfc0fdfb"
+      }
+    },
+    {
+      "study_id": "133-strict-target-tiebreak-fixed128-vs-port",
+      "pairs": 128,
+      "wins_candidate": 16,
+      "wins_control": 16,
+      "both_win": 16,
+      "neither_win": 112,
+      "only_candidate_win": 0,
+      "only_control_win": 0,
+      "paired_win_difference": 0.0,
+      "paired_risk_difference_95pct_interval": [
+        -0.03365521009360961,
+        0.03365521009360961
+      ],
+      "exact_two_sided_discordant_p": 1.0,
+      "primary_positive_superiority": false,
+      "policy_sha256": "6372100f1afe24c227787e54ae333e7d82bb1ec62e5dcf6ea08ef4965d9304c1",
+      "source_head": "e0ea569ba4cbdfad1c7cc4fdd1cbc1998de101aa",
+      "seeds": "1011295..1011422",
+      "action_differing_pairs": 0,
+      "number": 133,
+      "date": "2026-11-25",
+      "name": "При равной работе оставлять меньше целей",
+      "class_name": "JointCleanupPolicy",
+      "code_file": "local133_strict_cleanup_tiebreak_policy.py.txt",
+      "source_summary": "local133-b1-summary-20261125.json",
+      "source_summary_sha256": "e9264318dd66c372dd4b857edd12d48b288e31dad36c8f3cd865c86fbe03c264",
+      "source_packet_sha256": "7895565afe9545f3869d0a8ef9126392194de18e5d7b0f63eae08b63e1538184",
+      "adopted": false,
+      "control_number": 129,
+      "control_policy_sha256": "bf526f7355e07e24c365b2d90f1094639a67669ac4996cf61e3028c66f38c4e2",
+      "archived_summary_sha256": "e9264318dd66c372dd4b857edd12d48b288e31dad36c8f3cd865c86fbe03c264",
+      "dependencies_sha256": {
+        "local133_strict_cleanup_tiebreak_policy.py.txt": "6372100f1afe24c227787e54ae333e7d82bb1ec62e5dcf6ea08ef4965d9304c1"
+      }
     }
   ]
 }

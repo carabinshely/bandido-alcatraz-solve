@@ -1,0 +1,21 @@
+"""Resolve ties between already-improving port-cleanup moves by remaining targets."""
+from local129_port_cleanup_policy import JointCleanupPolicy as PortCleanupPolicy
+from local129_port_cleanup_policy import move_wire
+
+
+class JointCleanupPolicy(PortCleanupPolicy):
+    def choose(self, public, rng):
+        selected = super().choose(public, rng)
+        evidence = self.last
+        if evidence["status"] != "EVALUATED" or evidence["chosen"] == evidence["catalog"]:
+            return selected
+
+        best_lower = evidence["chosen_L"]
+        tied = (row for row in evidence["rows"] if row["certificate"]["L"] == best_lower)
+        best = min(tied, key=lambda row: len(row["certificate"]["Q"]))
+        if best["move"] == evidence["chosen"]:
+            return selected
+
+        replacement = next(move for move, _support in self.captured if move_wire(move) == best["move"])
+        evidence["chosen"] = best["move"]
+        return replacement

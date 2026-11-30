@@ -1,0 +1,183 @@
+"""Independent primitive JSON reconstruction and matching/cover witness verification."""
+import json
+
+VECTORS = {'N': (0, -1), 'E': (1, 0), 'S': (0, 1), 'W': (-1, 0)}
+REVERSE = {'N': 'S', 'S': 'N', 'E': 'W', 'W': 'E'}
+
+
+def key(move):
+    return json.dumps(move, sort_keys=True, separators=(',', ':'))
+
+
+def decode(rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 140:
+        raise ValueError('INDEPENDENT_CELL_CAP')
+    cells = {}
+    for r in rows:
+        if (set(r) != {'x', 'y', 'tunnel_edges', 'water'} or type(r['x']) is not int or type(r['y']) is not int
+                or type(r['water']) is not bool or not isinstance(r['tunnel_edges'], list)
+                or r['tunnel_edges'] != sorted(set(r['tunnel_edges'])) or not set(r['tunnel_edges']) <= set(VECTORS)):
+            raise ValueError('INDEPENDENT_CELL_SCHEMA')
+        p = (r['x'], r['y'])
+        if p in cells:
+            raise ValueError('INDEPENDENT_DUPLICATE_COORDINATE')
+        cells[p] = (set(r['tunnel_edges']), r['water'])
+    return cells
+
+
+def independent_catalog(deck):
+    data = deck['instances']
+    if len(data) != 68 or len({r['card_id'] for r in data}) != 68:
+        raise ValueError('INDEPENDENT_CATALOG68')
+    result, dry = {}, 0
+    for r in data:
+        labels = set(r['external_ports'])
+        if not labels <= {'T', 'B', 'LU', 'RU', 'LL', 'RL'} or type(r['internal_bridge']) is not bool or r['water_half'] not in (None, 'top', 'bottom'):
+            raise ValueError('INDEPENDENT_CARD_DATA')
+        top = {d for label, d in [('T', 'N'), ('LU', 'W'), ('RU', 'E')] if label in labels}
+        bottom = {d for label, d in [('B', 'S'), ('LL', 'W'), ('RL', 'E')] if label in labels}
+        if r['internal_bridge']:
+            top.add('S'); bottom.add('N')
+        if r['water_half'] is None:
+            dry += 1
+            if not r['internal_bridge']:
+                raise ValueError('INDEPENDENT_DRY_BRIDGE')
+        result[r['card_id']] = dict(card_id=r['card_id'], is_exit=False, material=r['material'], cells=[
+            dict(x=0, y=0, tunnel_edges=sorted(top), water=r['water_half'] == 'top'),
+            dict(x=0, y=1, tunnel_edges=sorted(bottom), water=r['water_half'] == 'bottom')])
+    if dry != 64:
+        raise ValueError('INDEPENDENT_DRY64')
+    return result
+
+
+def successor(public, move, cards):
+    if public.get('exit_placed') is not True or type(public.get('raincoats')) is not int or type(public.get('ropes')) is not int or (public['raincoats'], public['ropes']) != (3, 2):
+        raise ValueError('INDEPENDENT_EXACT_PHASE')
+    hand = public['hand']
+    if not isinstance(hand, list) or not 1 <= len(hand) <= 6 or len({c['card_id'] for c in hand}) != len(hand) or any(c != cards.get(c['card_id']) for c in hand):
+        raise ValueError('INDEPENDENT_CANONICAL_HAND')
+    if (set(move) != {'action', 'hand_index', 'origin', 'quarter_turns'} or move['action'] != 'place'
+            or type(move['hand_index']) is not int or not 0 <= move['hand_index'] < len(hand)
+            or type(move['quarter_turns']) is not int or not 0 <= move['quarter_turns'] <= 3
+            or not isinstance(move['origin'], list) or len(move['origin']) != 2 or any(type(x) is not int for x in move['origin'])):
+        raise ValueError('INDEPENDENT_MOVE')
+    old = decode(public['board']['cells'])
+    parts = []
+    for (x, y), (ports, wet) in decode(hand[move['hand_index']]['cells']).items():
+        vectors = [VECTORS[p] for p in ports]
+        for _ in range(move['quarter_turns']):
+            x, y = -y, x
+            vectors = [(-b, a) for a, b in vectors]
+        ports = {d for d, vector in VECTORS.items() if vector in vectors}
+        parts.append((x, y, ports, wet))
+    ax, ay = min(p[0] for p in parts), min(p[1] for p in parts)
+    placed = {(x - ax + move['origin'][0], y - ay + move['origin'][1]): (ports, wet) for x, y, ports, wet in parts}
+    occupied = set(placed) & set(old)
+    if len(occupied) > 1 or any(not old[p][1] or old[p][0] != placed[p][0] for p in occupied):
+        raise ValueError('INDEPENDENT_WATER_OVERLAY')
+    after = old.copy(); after.update(placed)
+    for cells in (old, after):
+        for (x, y), (ports, _) in cells.items():
+            for d, (dx, dy) in VECTORS.items():
+                other = cells.get((x + dx, y + dy))
+                if other is not None and (d in ports) != (REVERSE[d] in other[0]):
+                    raise ValueError('INDEPENDENT_RECIPROCITY')
+    if not occupied and not any((x + dx, y + dy) in old and d in ports
+        for (x, y), (ports, _) in placed.items() for d, (dx, dy) in VECTORS.items()):
+        raise ValueError('INDEPENDENT_ATTACHMENT')
+    return after
+
+
+def topology(cells, port):
+    water = {p for p, (_, wet) in cells.items() if wet}
+    targets = set()
+    for (x, y), (tunnels, _) in cells.items():
+        for d in tunnels:
+            dx, dy = VECTORS[d]
+            if (x + dx, y + dy) not in cells:
+                targets.add((x + dx, y + dy))
+    q = targets | water
+    if len(q) > 64:
+        raise ValueError('INDEPENDENT_Q64')
+    edges = set()
+    ordered = sorted(q)
+    for i, a in enumerate(ordered):
+        for b in ordered[i + 1:]:
+            if abs(a[0] - b[0]) + abs(a[1] - b[1]) != 1 or {a, b} <= water:
+                continue
+            if port and (a in water or b in water):
+                w, t = (a, b) if a in water else (b, a)
+                if not any(d in cells[w][0] and vector == (t[0] - w[0], t[1] - w[1]) for d, vector in VECTORS.items()):
+                    continue
+            edges.add((a, b))
+    if len(edges) > 128:
+        raise ValueError('INDEPENDENT_E128')
+    return q, water, edges
+
+
+def proof(cert, q, water, edges):
+    if set(cert) != {'Q', 'water', 'matching', 'cover', 'L'} or cert['Q'] != [list(p) for p in sorted(q)] or cert['water'] != [list(p) for p in sorted(water)]:
+        raise ValueError('INDEPENDENT_PUBLIC_CERTIFICATE')
+    def point(value):
+        if not isinstance(value, list) or len(value) != 2 or any(type(x) is not int for x in value):
+            raise ValueError('INDEPENDENT_COORDINATE')
+        return tuple(value)
+    matching = []
+    for pair in cert['matching']:
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError('INDEPENDENT_PAIR')
+        matching.append(tuple(sorted(map(point, pair))))
+    used = [v for pair in matching for v in pair]
+    cover_list = list(map(point, cert['cover'])); cover = set(cover_list)
+    if (len(used) != len(set(used)) or any(e not in edges for e in matching) or len(cover) != len(cover_list)
+            or not cover <= q or any(not set(e) & cover for e in edges) or len(cover) != len(matching)
+            or type(cert['L']) is not int or cert['L'] != len(q) - len(matching)):
+        raise ValueError('INDEPENDENT_MAXIMUM_MATCHING_DUAL_PROOF')
+    return cert['L']
+
+
+def check_context(context, answer, deck):
+    cards = independent_catalog(deck)
+    contenders = context['contenders']
+    moves = [key(m) for m, support in contenders]
+    if len(set(moves)) != len(moves) or not 1 <= len(moves) <= 3 or any(type(s) is not int or s < 0 for m, s in contenders):
+        raise ValueError('INDEPENDENT_ORIGINAL_CONTENDERS')
+    archived = {key(r['move']): r for r in context['rows']}
+    roots = {key(r['move']): r for r in answer['roots']}
+    positive = {key(m) for m, s in contenders if s > 0}
+    if set(roots) != positive or len(roots) != len(answer['roots']) or set(archived) != positive or len(archived) != len(context['rows']):
+        raise ValueError('INDEPENDENT_ALL_POSITIVE_ROWS')
+    geo, port = {}, {}
+    for move, support in contenders:
+        if support <= 0:
+            continue
+        k = key(move); row = roots[k]
+        if row['support'] != support or archived[k]['support'] != support:
+            raise ValueError('INDEPENDENT_SUPPORT')
+        cells = successor(context['public'], move, cards)
+        g, p = topology(cells, False), topology(cells, True)
+        geo[k] = proof(row['geometry'], *g)
+        if proof(archived[k]['certificate'], *g) != geo[k]:
+            raise ValueError('INDEPENDENT_OLD_SCORE')
+        port[k] = proof(row['port'], *p)
+        if row['removed_edges'] != [[list(a), list(b)] for a, b in sorted(g[2] - p[2])] or port[k] < geo[k]:
+            raise ValueError('INDEPENDENT_FILTER_OR_BOUND')
+    anchor = key(context['catalog'])
+    if anchor not in positive:
+        raise ValueError('INDEPENDENT_CATALOG_ANCHOR')
+    winners = []
+    for scores in (geo, port):
+        winner = anchor
+        for move, support in contenders:
+            if support > 0 and scores[key(move)] < scores[winner]:
+                winner = key(move)
+        winners.append(winner)
+    old, new = winners
+    if old != key(context['chosen']) or old != key(answer['geometry_choice']) or new != key(answer['port_choice']):
+        raise ValueError('INDEPENDENT_ANCHORED_CHOICES')
+    kind = None
+    if old != new and any(port[k] > geo[k] for k in positive):
+        kind = 'strict_port_min' if port[new] < port[old] else 'tie_restores_Catalog' if new == anchor else 'tie_restores_earlier_contender'
+    if answer['kind'] != kind:
+        raise ValueError('INDEPENDENT_WITNESS_KIND')
+    return kind

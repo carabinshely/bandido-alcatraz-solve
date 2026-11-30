@@ -237,6 +237,7 @@ def copy_sources(agents):
         shutil.copyfile(HERE / 'inputs' / (name + '.json'), DIST / 'sources' / (name + '.json'))
     shutil.copyfile(HERE / 'inputs/recent-research.json', DIST / 'sources/recent-research.json')
     shutil.copyfile(HERE / 'inputs/recent-examples.json', DIST / 'sources/recent-examples.json')
+    shutil.copyfile(HERE / 'inputs/research-notes.json', DIST / 'sources/research-notes.json')
     for frozen in (HERE / 'inputs/research-code').glob('*.txt'):
         shutil.copyfile(frozen, DIST / 'sources' / frozen.name)
     shutil.copyfile(HERE / 'inputs/bandido-example-reproduction.zip', DIST / 'downloads/bandido-example-reproduction.zip')

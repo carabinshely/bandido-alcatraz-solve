@@ -1,0 +1,37 @@
+"""TT-feasibility bound over the public cells of a post-move Board."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+
+
+def load_sibling(name):
+    file = Path(__file__).with_name(name)
+    spec = importlib.util.spec_from_file_location(file.stem, file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class TTTargetBound:
+    def __init__(self, deck_bytes):
+        if hashlib.sha256(deck_bytes).hexdigest() != 'ed399db69ee50b82fe3ccbe1d6b2f7ab642dc3384f01eb3236100439bfc0fdfb':
+            raise ValueError('Canonical ordinary cards required')
+        self.public = load_sibling('local128-independent-check.py')
+        self.bound = load_sibling('local130-selector.py')
+        cards = self.public.independent_catalog(json.loads(deck_bytes))
+        self.patterns = self.bound.pattern_table(cards)
+
+    def certificate(self, board):
+        cells = {p: (frozenset(cell.tunnel_edges), cell.water) for p, cell in board.cells.items()}
+        vertices, water, edges = self.public.topology(cells, port=True)
+        keep = set()
+        for a, b in edges:
+            if a in water or b in water:
+                keep.add((a, b))
+                continue
+            mask, required = self.bound.requirements(cells, a, b)
+            frame = 'H' if a[1] == b[1] else 'V'
+            if any(((pattern ^ required) & mask) == 0 for pattern in self.patterns[frame]):
+                keep.add((a, b))
+        return self.bound.matching(vertices, water, keep)

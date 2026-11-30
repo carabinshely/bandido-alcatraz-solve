@@ -3422,5 +3422,1662 @@
     "state_before": {
       "departed": false
     }
+  },
+  "131": {
+    "original": {
+      "board": {
+        "cells": [
+          {
+            "tunnel_edges": [
+              "S"
+            ],
+            "water": false,
+            "x": -6,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N"
+            ],
+            "water": false,
+            "x": -6,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": -6,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "N"
+            ],
+            "water": false,
+            "x": -6,
+            "y": 2
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -5,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -5,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S"
+            ],
+            "water": false,
+            "x": -5,
+            "y": 2
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N"
+            ],
+            "water": false,
+            "x": -5,
+            "y": 3
+          },
+          {
+            "tunnel_edges": [
+              "E"
+            ],
+            "water": false,
+            "x": -4,
+            "y": -3
+          },
+          {
+            "tunnel_edges": [
+              "E"
+            ],
+            "water": false,
+            "x": -4,
+            "y": -2
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": -4,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": -4,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "W"
+            ],
+            "water": false,
+            "x": -4,
+            "y": 3
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": -3,
+            "y": -5
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S"
+            ],
+            "water": false,
+            "x": -3,
+            "y": -4
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -3,
+            "y": -3
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -3,
+            "y": -2
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -3,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N"
+            ],
+            "water": false,
+            "x": -3,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": -2,
+            "y": -4
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -2,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N"
+            ],
+            "water": false,
+            "x": -2,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": -1,
+            "y": -4
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": -1,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": -1,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "W"
+            ],
+            "water": false,
+            "x": -1,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": 0,
+            "y": -3
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S"
+            ],
+            "water": false,
+            "x": 0,
+            "y": -2
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 0,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": 0,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "W"
+            ],
+            "water": false,
+            "x": 1,
+            "y": -3
+          },
+          {
+            "tunnel_edges": [
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 1,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 1,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 1,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "N"
+            ],
+            "water": false,
+            "x": 1,
+            "y": 2
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 2,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": 2,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "W"
+            ],
+            "water": false,
+            "x": 3,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "W"
+            ],
+            "water": false,
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "placements": [
+          {
+            "card_id": "start_easy",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "start",
+            "origin": [
+              0,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 0,
+            "quarter_turns": 0
+          },
+          {
+            "card_id": "photo-3-r4-c1",
+            "cells": [
+              [
+                1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              1,
+              -1
+            ],
+            "overlaps": [],
+            "placement_index": 1,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-4-r2-c4",
+            "cells": [
+              [
+                2,
+                0
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              2,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 2,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-4-r1-c4",
+            "cells": [
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -1,
+              -1
+            ],
+            "overlaps": [],
+            "placement_index": 3,
+            "quarter_turns": 0
+          },
+          {
+            "card_id": "photo-1-r1-c5",
+            "cells": [
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              0,
+              -2
+            ],
+            "overlaps": [],
+            "placement_index": 4,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-1-r3-c3",
+            "cells": [
+              [
+                -2,
+                1
+              ],
+              [
+                -1,
+                1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -2,
+              1
+            ],
+            "overlaps": [],
+            "placement_index": 5,
+            "quarter_turns": 1
+          },
+          {
+            "card_id": "photo-1-r2-c3",
+            "cells": [
+              [
+                0,
+                -3
+              ],
+              [
+                1,
+                -3
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              0,
+              -3
+            ],
+            "overlaps": [],
+            "placement_index": 6,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-3-r3-c1",
+            "cells": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              1,
+              1
+            ],
+            "overlaps": [],
+            "placement_index": 7,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "exit",
+            "cells": [
+              [
+                3,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "exit",
+            "origin": [
+              3,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 8,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-2-r3-c2",
+            "cells": [
+              [
+                -3,
+                0
+              ],
+              [
+                -2,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -3,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 9,
+            "quarter_turns": 1
+          },
+          {
+            "card_id": "photo-2-r3-c1",
+            "cells": [
+              [
+                -4,
+                -1
+              ],
+              [
+                -3,
+                -1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -4,
+              -1
+            ],
+            "overlaps": [],
+            "placement_index": 10,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-3-r3-c3",
+            "cells": [
+              [
+                -4,
+                -2
+              ],
+              [
+                -3,
+                -2
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -4,
+              -2
+            ],
+            "overlaps": [],
+            "placement_index": 11,
+            "quarter_turns": 1
+          },
+          {
+            "card_id": "photo-3-r2-c5",
+            "cells": [
+              [
+                -5,
+                0
+              ],
+              [
+                -4,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -5,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 12,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-3-r3-c5",
+            "cells": [
+              [
+                -6,
+                -1
+              ],
+              [
+                -6,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -6,
+              -1
+            ],
+            "overlaps": [],
+            "placement_index": 13,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-2-r3-c3",
+            "cells": [
+              [
+                -5,
+                1
+              ],
+              [
+                -5,
+                2
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -5,
+              1
+            ],
+            "overlaps": [],
+            "placement_index": 14,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-2-r4-c3",
+            "cells": [
+              [
+                -4,
+                -3
+              ],
+              [
+                -3,
+                -3
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -4,
+              -3
+            ],
+            "overlaps": [],
+            "placement_index": 15,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-1-r3-c2",
+            "cells": [
+              [
+                -6,
+                1
+              ],
+              [
+                -6,
+                2
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -6,
+              1
+            ],
+            "overlaps": [],
+            "placement_index": 16,
+            "quarter_turns": 0
+          },
+          {
+            "card_id": "photo-3-r2-c1",
+            "cells": [
+              [
+                -3,
+                -5
+              ],
+              [
+                -3,
+                -4
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -3,
+              -5
+            ],
+            "overlaps": [],
+            "placement_index": 17,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "photo-4-r2-c2",
+            "cells": [
+              [
+                -5,
+                3
+              ],
+              [
+                -4,
+                3
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -5,
+              3
+            ],
+            "overlaps": [],
+            "placement_index": 18,
+            "quarter_turns": 3
+          },
+          {
+            "card_id": "photo-1-r4-c1",
+            "cells": [
+              [
+                -2,
+                -4
+              ],
+              [
+                -1,
+                -4
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              -2,
+              -4
+            ],
+            "overlaps": [],
+            "placement_index": 19,
+            "quarter_turns": 1
+          }
+        ]
+      },
+      "collected_equipment": [
+        {
+          "card": {
+            "card_id": "photo-3-r1-c1",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "E",
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N",
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "rope"
+          },
+          "player_index": 0,
+          "turn": 1
+        },
+        {
+          "card": {
+            "card_id": "photo-3-r1-c3",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N",
+                  "S"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "rope"
+          },
+          "player_index": 0,
+          "turn": 2
+        },
+        {
+          "card": {
+            "card_id": "photo-2-r2-c2",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "N",
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 4
+        },
+        {
+          "card": {
+            "card_id": "photo-1-r2-c1",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "E",
+                  "N",
+                  "S"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 5
+        },
+        {
+          "card": {
+            "card_id": "photo-2-r1-c4",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 12
+        }
+      ],
+      "exit_placed": true,
+      "exit_seen": true,
+      "hand": [
+        {
+          "card_id": "photo-3-r4-c2",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-2-r1-c3",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S"
+              ],
+              "water": true,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-2-r3-c5",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "N",
+                "S"
+              ],
+              "water": true,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-4-r2-c3",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-1-r3-c4",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "N",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-4-r3-c1",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        }
+      ],
+      "player_index": 0,
+      "raincoats": 3,
+      "ropes": 2,
+      "set_aside_unplayable": 0,
+      "setup": {
+        "hand_size": 6,
+        "player_count": 1,
+        "start_side": "easy-5-exit",
+        "starting_player": 0
+      },
+      "turns": 24
+    },
+    "game_seed": 1011109,
+    "decision": 25,
+    "source_kind": "older-129-position-selected-by-archived-130-mechanism-check-outside-131-cohort",
+    "source_snapshot_sha256": "40961d3b9cd3b13f1950c28ba83b2686e16ff7fbd5c863fec0edbf4243800195",
+    "source_packet_sha256": "b7d86191cf7e2033544be72854f3b842a047f8905e0a39ac5144cf96d2fc03cc",
+    "source_member": "evidence/s1011109-candidate.json",
+    "source_member_sha256": "5335e1502e79198a62e4fbd816f2a937d1333060a0e0d7baee8e20c44a699bfe",
+    "state_before": {
+      "departed": false
+    }
+  },
+  "133": {
+    "original": {
+      "board": {
+        "cells": [
+          {
+            "tunnel_edges": [
+              "E"
+            ],
+            "water": false,
+            "x": -2,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "W"
+            ],
+            "water": false,
+            "x": -1,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "S"
+            ],
+            "water": false,
+            "x": 0,
+            "y": -2
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S"
+            ],
+            "water": false,
+            "x": 0,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "W"
+            ],
+            "water": false,
+            "x": 0,
+            "y": 1
+          },
+          {
+            "tunnel_edges": [
+              "E",
+              "N",
+              "S"
+            ],
+            "water": false,
+            "x": 1,
+            "y": -1
+          },
+          {
+            "tunnel_edges": [
+              "N",
+              "S",
+              "W"
+            ],
+            "water": false,
+            "x": 1,
+            "y": 0
+          }
+        ],
+        "placements": [
+          {
+            "card_id": "start_easy",
+            "cells": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "start",
+            "origin": [
+              0,
+              0
+            ],
+            "overlaps": [],
+            "placement_index": 0,
+            "quarter_turns": 0
+          },
+          {
+            "card_id": "photo-4-r1-c1",
+            "cells": [
+              [
+                1,
+                -1
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              1,
+              -1
+            ],
+            "overlaps": [],
+            "placement_index": 1,
+            "quarter_turns": 0
+          },
+          {
+            "card_id": "photo-2-r1-c5",
+            "cells": [
+              [
+                0,
+                -2
+              ],
+              [
+                0,
+                -1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "ordinary",
+            "origin": [
+              0,
+              -2
+            ],
+            "overlaps": [],
+            "placement_index": 2,
+            "quarter_turns": 2
+          },
+          {
+            "card_id": "exit",
+            "cells": [
+              [
+                -2,
+                1
+              ],
+              [
+                -1,
+                1
+              ]
+            ],
+            "covered_placement_index": null,
+            "kind": "exit",
+            "origin": [
+              -2,
+              1
+            ],
+            "overlaps": [],
+            "placement_index": 3,
+            "quarter_turns": 1
+          }
+        ]
+      },
+      "collected_equipment": [
+        {
+          "card": {
+            "card_id": "photo-3-r3-c5",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "rope"
+          },
+          "player_index": 0,
+          "turn": 1
+        },
+        {
+          "card": {
+            "card_id": "photo-3-r1-c2",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "N",
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "E",
+                  "N",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 3
+        },
+        {
+          "card": {
+            "card_id": "photo-3-r1-c5",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "S"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "E",
+                  "N",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 4
+        },
+        {
+          "card": {
+            "card_id": "photo-2-r1-c4",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "raincoat"
+          },
+          "player_index": 0,
+          "turn": 6
+        },
+        {
+          "card": {
+            "card_id": "photo-1-r1-c5",
+            "cells": [
+              {
+                "tunnel_edges": [
+                  "E",
+                  "N",
+                  "S",
+                  "W"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "tunnel_edges": [
+                  "N",
+                  "S"
+                ],
+                "water": false,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "is_exit": false,
+            "material": "rope"
+          },
+          "player_index": 0,
+          "turn": 7
+        }
+      ],
+      "exit_placed": true,
+      "exit_seen": true,
+      "hand": [
+        {
+          "card_id": "photo-2-r4-c1",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-1-r1-c3",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "S",
+                "W"
+              ],
+              "water": true,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-3-r4-c5",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-1-r3-c5",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N",
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        },
+        {
+          "card_id": "photo-1-r3-c1",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "S"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "E",
+                "N"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": "rope"
+        },
+        {
+          "card_id": "photo-1-r2-c5",
+          "cells": [
+            {
+              "tunnel_edges": [
+                "E",
+                "S",
+                "W"
+              ],
+              "water": false,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "tunnel_edges": [
+                "N",
+                "S"
+              ],
+              "water": true,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "is_exit": false,
+          "material": null
+        }
+      ],
+      "player_index": 0,
+      "raincoats": 3,
+      "ropes": 2,
+      "set_aside_unplayable": 0,
+      "setup": {
+        "hand_size": 6,
+        "player_count": 1,
+        "start_side": "easy-5-exit",
+        "starting_player": 0
+      },
+      "turns": 8
+    },
+    "game_seed": 1011402,
+    "decision": 9,
+    "source_kind": "completed-cohort-public-observer-context",
+    "source_snapshot_sha256": "2d71c6f91d60979137492e47ccd0cccfd8f5c6b6caef864abd397aeab66bec61",
+    "source_packet_sha256": "7895565afe9545f3869d0a8ef9126392194de18e5d7b0f63eae08b63e1538184",
+    "source_member": "evidence/s1011402-candidate.json",
+    "source_member_sha256": "871500dcb97b061bc07f537635c9014ea460e1994b624ef30a6a3a67e184b421",
+    "state_before": {
+      "departed": false
+    }
   }
 }

@@ -1,0 +1,237 @@
+"""PREP-only TT feasibility selector; actual execution requires future funded bindings."""
+import hashlib
+import importlib.util
+import json
+import os
+import stat
+import time
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+D = {'N': (0,-1), 'E': (1,0), 'S': (0,1), 'W': (-1,0)}
+OPP = {'N':'S', 'S':'N', 'E':'W', 'W':'E'}
+FIRST, LAST = 1010799, 1011198
+
+
+def wire(value):
+    return json.dumps(value,sort_keys=True,separators=(',', ':'),allow_nan=False).encode()+b'\n'
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def load(name, file):
+    spec=importlib.util.spec_from_file_location(name,BASE/file)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def rotations(card):
+    cells=[(c['x'],c['y'],set(c['tunnel_edges'])) for c in card['cells']]
+    for _ in range(4):
+        ax,ay=min(x for x,y,p in cells),min(y for x,y,p in cells)
+        yield {(x-ax,y-ay):ports for x,y,ports in cells}
+        cells=[(-y,x,{('NESW')[('NESW'.index(d)+1)%4] for d in ports}) for x,y,ports in cells]
+
+
+def slots(a,b):
+    return [(p,d) for p in (a,b) for d,(dx,dy) in D.items() if (p[0]+dx,p[1]+dy) not in (a,b)]
+
+
+def pattern_table(cards):
+    table={'H':set(),'V':set()}
+    for card in cards.values():
+        if any(c['water'] for c in card['cells']):continue
+        for rotated in rotations(card):
+            a,b=sorted(rotated);orientation='H' if a[1]==b[1] else 'V'
+            if abs(a[0]-b[0])+abs(a[1]-b[1])!=1:raise ValueError('NON_DOMINO')
+            pattern=sum(1<<i for i,(p,d) in enumerate(slots(a,b)) if d in rotated[p])
+            table[orientation].add(pattern)
+    return {k:sorted(v) for k,v in table.items()}
+
+
+def requirements(cells,a,b):
+    mask=required=0
+    for i,(p,d) in enumerate(slots(a,b)):
+        dx,dy=D[d];neighbor=cells.get((p[0]+dx,p[1]+dy))
+        if neighbor is not None:
+            mask|=1<<i
+            if OPP[d] in neighbor[0]:required|=1<<i
+    return mask,required
+
+
+def tt_test(cells,a,b,table):
+    a,b=sorted((a,b));patterns=table['H' if a[1]==b[1] else 'V']
+    mask,required=requirements(cells,a,b)
+    feasible=any((pattern^required)&mask==0 for pattern in patterns)
+    proof=None
+    if not feasible:
+        proof=dict(edge=[list(a),list(b)],occupied_mask=mask,required_mask=required,
+            pattern_rejections=[[p,next(i for i in range(6) if ((p^required)&mask)&(1<<i))] for p in patterns])
+    return feasible,proof
+
+
+def matching(q,water,edges):
+    left=sorted(p for p in q if sum(p)%2==0);adj={u:sorted(b if a==u else a for a,b in edges if u in (a,b)) for u in left};right={}
+    def augment(u,seen):
+        for v in adj[u]:
+            if v not in seen:
+                seen.add(v)
+                if v not in right or augment(right[v],seen):right[v]=u;return True
+        return False
+    for u in left:augment(u,set())
+    paired={u:v for v,u in right.items()};rl=set(left)-set(paired);rr=set();stack=sorted(rl)
+    while stack:
+        u=stack.pop()
+        for v in adj[u]:
+            if paired.get(u)!=v and v not in rr:
+                rr.add(v)
+                if v in right and right[v] not in rl:rl.add(right[v]);stack.append(right[v])
+    return dict(Q=[list(p) for p in sorted(q)],water=[list(p) for p in sorted(water)],
+        matching=[[list(u),list(v)] for u,v in sorted((u,v) for v,u in right.items())],
+        cover=[list(p) for p in sorted((set(left)-rl)|rr)],L=len(q)-len(right))
+
+
+def select(contenders,anchor,scores):
+    chosen=wire(anchor)
+    if chosen not in scores:raise ValueError('POSITIVE_CATALOG_REQUIRED')
+    for move,support in contenders:
+        k=wire(move)
+        if support>0 and scores[k]<scores[chosen]:chosen=k
+    return json.loads(chosen)
+
+
+def evaluate(context,cards,table,base,independent):
+    contenders=context['contenders'];keys=[wire(m) for m,s in contenders]
+    if not 1<=len(keys)<=3 or len(set(keys))!=len(keys) or any(type(s)is not int or not 0<=s<=4 for m,s in contenders):raise ValueError('CONTENDERS')
+    archived={wire(r['move']):r for r in context['rows']};positive={wire(m) for m,s in contenders if s>0}
+    if set(archived)!=positive or len(archived)!=len(context['rows']):raise ValueError('ALL_POSITIVE_ARCHIVED_ROWS')
+    roots=[];old_scores={};new_scores={};first_edge=None;first_stronger=None
+    for root_index,(move,support) in enumerate(contenders):
+        if support<=0:continue
+        cells=base.successor(context['public'],move,cards);q,w,old_edges=base.topology(cells,True)
+        old=archived[wire(move)]['certificate']
+        if archived[wire(move)]['support']!=support:raise ValueError('SUPPORT_BINDING')
+        base.proof(old,q,w,old_edges);edges=set(old_edges);removed=[]
+        for a,b in sorted(old_edges):
+            if a in w or b in w:continue
+            feasible,proof=tt_test(cells,a,b,table)
+            if not feasible:
+                independent.check_edge_proof(cells,cards,proof)
+                edges.remove((a,b));removed.append([list(a),list(b)])
+                if first_edge is None:first_edge=dict(root_index=root_index,move=move,proof=proof)
+        cert=matching(q,w,edges)
+        independent.check_root(cells,cards,old,cert,removed,base)
+        old_scores[wire(move)],new_scores[wire(move)]=old['L'],cert['L']
+        row=dict(root_index=root_index,move=move,support=support,port=old,tt=cert,removed_TT=removed);roots.append(row)
+        if cert['L']>old['L'] and first_stronger is None:first_stronger=row
+    old_choice=select(contenders,context['catalog'],old_scores)
+    if old_choice!=context['chosen']:raise ValueError('ARCHIVED129_CHOICE')
+    new_choice=select(contenders,context['catalog'],new_scores)
+    changed=old_choice!=new_choice
+    kind=None
+    if changed:
+        if not any(new_scores[k]>old_scores[k] for k in old_scores):raise ValueError('CHOICE_WITHOUT_STRONGER_BOUND')
+        kind='strict_tt_min' if new_scores[wire(new_choice)]<new_scores[wire(old_choice)] else 'tie_restores_Catalog' if new_choice==context['catalog'] else 'tie_restores_earlier_contender'
+    return dict(first_edge=first_edge,first_stronger=first_stronger,roots=roots,port_choice=old_choice,tt_choice=new_choice,choice_kind=kind)
+
+
+def scan(rows,read_record,deck,base,independent):
+    cards=base.independent_catalog(deck);table=pattern_table(cards)
+    first_edge=first_stronger=first_choice=None;index=[];counts=dict(NO_CONTEXT=0,EVALUATED=0,EDGE_CONTEXT=0,STRONGER_CONTEXT=0,CHOICE_CONTEXT=0)
+    for seed,row in zip(range(FIRST,LAST+1),rows):
+        raw=read_record(row);index.append(dict(path=row['path'],bytes=len(raw),sha256=sha(raw)))
+        doc=json.loads(raw)
+        if doc.get('schema')!='local-paired129-game-v1' or doc.get('seed')!=seed or doc.get('arm')!='candidate':raise ValueError('129_INPUT_IDENTITY')
+        contexts=doc['observer_contexts']
+        if not isinstance(contexts,list) or len(contexts)>1:raise ValueError('ONE_FIRST_DEPARTURE_CONTEXT')
+        if not contexts:counts['NO_CONTEXT']+=1;continue
+        ctx=contexts[0]
+        if type(ctx['call_index'])is not int or not 0<=ctx['call_index']<1000:raise ValueError('CALL_INDEX')
+        answer=evaluate(ctx,cards,table,base,independent);counts['EVALUATED']+=1
+        common=dict(seed=seed,call_index=ctx['call_index'],input_sha256=sha(raw))
+        if answer['first_edge']:
+            counts['EDGE_CONTEXT']+=1
+            if first_edge is None:first_edge=dict(common,**answer['first_edge'])
+        if answer['first_stronger']:
+            counts['STRONGER_CONTEXT']+=1
+            if first_stronger is None:first_stronger=dict(common,root=answer['first_stronger'])
+        if answer['choice_kind']:
+            counts['CHOICE_CONTEXT']+=1
+            if first_choice is None:first_choice=dict(common,public_context=ctx,certificate=answer)
+    if len(index)!=400:raise ValueError('COMPLETE400_REQUIRED')
+    return dict(schema='local130-TT-witness-result-v1',scanned_files=400,input_index=index,coverage=counts,
+        first_infeasible_TT=first_edge,first_stronger_L=first_stronger,first_primary_choice_change=first_choice,
+        outcome_access=False,Source_execution=0,scope='Only129firstdeparturecontexts; noWIN/no-loss/strategyfamily verdict.')
+
+
+def read(relative,cap):
+    if not relative or '\\' in relative or ':' in relative or relative.startswith('/') or '..' in Path(relative).parts:raise ValueError('UNSAFE_PATH')
+    p=BASE/relative
+    for parent in (p,*p.parents):
+        info=parent.lstat()
+        if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&1024:raise ValueError('REPARSE_OR_LINK')
+    before=p.stat()
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_size>cap:raise ValueError('READ_KIND_OR_CAP')
+    raw=p.read_bytes();after=p.stat()
+    if (before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)!=(after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns):raise ValueError('INPUT_CHANGED')
+    return raw
+
+
+def create(path,raw):
+    with path.open('xb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+
+
+def future_authority():
+    # No binding exists/funding is P-only during this prepared phase.
+    raw=read('local130-actual-execution-binding-20261106.json',65536)
+    if sha(raw)!=os.environ['BANDIDO130_EXECUTION_BINDING_SHA256']:raise ValueError('FUTURE_ACTUAL_BINDING_SHA')
+    binding=json.loads(raw)
+    if (binding.get('status')!='FINAL_129_PRIVATE_COMPLETE_AND_130_EXECUTION_FUNDED_REVIEWED'
+        or binding.get('actual_RUN_reserved',0)<2097152 or binding.get('actual_CUSTODY_reserved',0)<4194304
+        or binding.get('prior129_private_whole') is not True or binding.get('prior129_two_ending_PASS') is not True
+        or binding.get('final_full_reviews_PASS') is not True or not binding.get('fresh_Root_CHECK')
+        or binding.get('Source_execution')!=0):raise ValueError('PREP_ONLY_ACTUAL_EXECUTION_NOT_ADMITTED')
+    seal_raw=read('local130-author-seal-20261106.json',65536)
+    if sha(seal_raw)!=binding['reviewed_seal_sha256']:raise ValueError('FUTURE_REVIEWED_SEAL')
+    for name,digest in json.loads(seal_raw)['hashes'].items():
+        if sha(read(name,524288))!=digest:raise ValueError('FUTURE_EFFECTIVE_DRIFT')
+    for name,digest in binding['actual_provenance_pins'].items():
+        if sha(read(name,8388608))!=digest:raise ValueError('FUTURE_ACTUAL_PROVENANCE_DRIFT')
+    funding_raw=read(binding['actual130_funding_file'],65536)
+    if sha(funding_raw)!=binding['actual130_funding_sha256']:raise ValueError('FUTURE_EXECUTION_FUNDING_PIN')
+    funding=json.loads(funding_raw)
+    if (funding.get('NEW_RUN',0)<2097152 or funding.get('NEW_CUSTODY',0)<4194304
+        or type(funding.get('current_upper'))is not int or not 0<funding['current_upper']<=10000000000
+        or funding.get('current_headroom')!=10000000000-funding['current_upper']):raise ValueError('FUTURE_RUN_CUSTODY_UNFUNDED')
+    return binding
+
+
+def main():
+    binding=future_authority();begin=time.monotonic();cpu=time.process_time()
+    create(BASE/'local130-once-attempt-20261106.json',wire(dict(binding_sha256=os.environ['BANDIDO130_EXECUTION_BINDING_SHA256'],no_retry=True)))
+    base=load('_130_immutable_public_json','local128-independent-check.py');independent=load('_130_independent_TT','local130-independent-check.py')
+    deck_raw=read('local-paired57-source/data/deck-v1.json',65536)
+    if sha(deck_raw)!='ed399db69ee50b82fe3ccbe1d6b2f7ab642dc3384f01eb3236100439bfc0fdfb':raise ValueError('CANONICAL_DECK')
+    validation_raw=read(binding['actual129_validation_file'],8388608)
+    if sha(validation_raw)!=binding['actual129_validation_sha256']:raise ValueError('FUTURE129_VALIDATION_PIN')
+    validation=json.loads(validation_raw)
+    if validation.get('schema')!='local-paired129-validation-v1' or validation.get('pairs')!=400 or validation.get('games')!=800:raise ValueError('FUTURE129_COMPLETE_VALIDATION')
+    records=validation['files'];mapping={r['path']:r for r in records}
+    if len(records)!=800 or set(mapping)!={f's{s}-{a}.json' for s in range(FIRST,LAST+1) for a in ('control','candidate')}:raise ValueError('FUTURE129_CANONICAL800_INDEX')
+    rows=[mapping[f's{s}-candidate.json'] for s in range(FIRST,LAST+1)];total=len(deck_raw)+len(validation_raw)
+    def record(row):
+        nonlocal total
+        raw=read('local-paired129-b1-evidence/'+row['path'],131072);total+=len(raw)
+        if (len(raw),sha(raw))!=(row['bytes'],row['sha256']):raise ValueError('INPUT_HASH_DRIFT')
+        if total>54525952 or time.monotonic()-begin>60 or time.process_time()-cpu>30:raise ValueError('FUTURE_INPUT_TIME_CAP')
+        return raw
+    answer=scan(rows,record,json.loads(deck_raw),base,independent);answer['input_read_bytes']=total
+    raw=wire(answer)
+    if len(raw)>262144 or time.monotonic()-begin>60 or time.process_time()-cpu>30:raise ValueError('FUTURE_RESULT_CAP')
+    create(BASE/'local130-result-20261106.json',raw)
+    print(json.dumps(dict(bytes=len(raw),sha256=sha(raw),coverage=answer['coverage'])))
+
+
+if __name__=='__main__':main()
